@@ -1,26 +1,24 @@
-# Producción — ajusta host, issuer y registry
-namespace: pro-jf-state-stats-front
-replicaCount: 2
-registry: harbor.server.local/danielbeltejar/statestats
+namespace: pro-state-stats-front
+replicaCount: 1
+registry: ghcr.io/juanfranvelilla/statestats
 image:
+  tag: ""
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP
   port: 80
   targetPort: 8080
 extraEnv:
-  - name: "TZ"
-    value: "UTC"
-  - name: "API_URL"
-    value: "https://statestats.juanfranciscoperez.es"
+  - name: TZ
+    value: UTC
 extraEnvFrom: []
 resources:
   requests:
-    memory: "64Mi"
+    memory: 64Mi
     cpu: 100m
   limits:
     cpu: 500m
-    memory: "256Mi"
+    memory: 256Mi
 volumes:
   - name: tmpfs-var-lib-nginx-tmp
     emptyDir:
@@ -44,12 +42,15 @@ volumeMounts:
     subPath: env.js
     readOnly: true
 ingress:
+  enabled: false
+gatewayRoute:
   enabled: true
-  annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-juanfran
-    ingress.kubernetes.io/force-ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/proxy-set-header: X-Real-IP $remote_addr
-    nginx.ingress.kubernetes.io/use-forwarded-headers: "true"
-  class: "nginx-online"
-  host: "statestats.juanfranciscoperez.es"
-  tls: true
+  host: statestats.juanfranciscoperez.es
+  path: /
+gateway:
+  enabled: true
+  name: lab
+  namespace: jenkins
+  sectionName: https-statestats-pro
+  issuer: letsencrypt-ovh-prod
+  tlsSecret: statestats-pro-gateway-tls
